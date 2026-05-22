@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4-flash-free",
+  "small_model": "opencode/deepseek-v4-flash-free",
+  "agent": {
+    "pm": {
+      "model": "opencode/deepseek-v4-flash-free",
+      "mode": "subagent",
+      "description": "Agente PM que genera tareas y coordina Developer y QA para construir SSH Linker"
+    },
+    "developer": {
+      "model": "opencode/deepseek-v4-flash-free",
+      "mode": "subagent",
+      "description": "Agente desarrollador que implementa cada tarea siguiendo el PLAN.md"
+    },
+    "qa": {
+      "model": "opencode/deepseek-v4-flash-free",
+      "mode": "subagent",
+      "description": "Agente QA que verifica la implementación de cada tarea"
+    }
+  }
+}
