@@ -1,5 +1,5 @@
 function clearScreen() {
-  process.stdout.write('\x1Bc');
+  process.stdout.write('\x1B[2J\x1B[H');
 }
 
 function renderDomainMenu(config, selectedIndex) {

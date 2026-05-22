@@ -13,37 +13,52 @@ function detectTerminal() {
 }
 
 function connectSSH(host, user, keyPath) {
-  const terminal = detectTerminal();
-  const sshCommand = `ssh -i "${keyPath}" ${user}@${host}`;
+  return new Promise((resolve, reject) => {
+    const terminal = detectTerminal();
+    const sshCommand = `ssh -i "${keyPath}" ${user}@${host}`;
 
-  let child;
-  switch (terminal) {
-    case 'iterm':
-      child = spawn('osascript', ['-e', `tell application "iTerm" to create window with default profile`, '-e', `tell application "iTerm" to tell current session of current window to write text "${sshCommand}"`], { detached: true });
-      break;
-    case 'terminal':
-      child = spawn('osascript', ['-e', `tell application "Terminal" to do script "${sshCommand}"`, '-e', `tell application "Terminal" to activate`], { detached: true });
-      break;
-    case 'konsole':
-      child = spawn('konsole', ['-e', 'bash', '-c', sshCommand], { detached: true });
-      break;
-    case 'urxvt':
-      child = spawn('urxvt', ['-e', 'bash', '-c', sshCommand], { detached: true });
-      break;
-    case 'terminator':
-      child = spawn('terminator', ['-e', sshCommand], { detached: true });
-      break;
-    case 'tilix':
-      child = spawn('tilix', ['-e', 'bash', '-c', sshCommand], { detached: true });
-      break;
-    case 'xterm':
-    case 'vscode':
-    default:
-      child = spawn('bash', ['-c', sshCommand], { detached: true, stdio: 'ignore' });
-      break;
-  }
-
-  return child;
+    let child;
+    switch (terminal) {
+      case 'iterm':
+        child = spawn('osascript', ['-e', `tell application "iTerm" to create window with default profile`, '-e', `tell application "iTerm" to tell current session of current window to write text "${sshCommand}"`], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'terminal':
+        child = spawn('osascript', ['-e', `tell application "Terminal" to do script "${sshCommand}"`, '-e', `tell application "Terminal" to activate`], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'konsole':
+        child = spawn('konsole', ['-e', 'bash', '-c', sshCommand], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'urxvt':
+        child = spawn('urxvt', ['-e', 'bash', '-c', sshCommand], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'terminator':
+        child = spawn('terminator', ['-e', sshCommand], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'tilix':
+        child = spawn('tilix', ['-e', 'bash', '-c', sshCommand], { detached: true, stdio: 'ignore' });
+        resolve();
+        break;
+      case 'xterm':
+      case 'vscode':
+      default:
+        // En la misma terminal: hereda stdio y espera a que termine
+        child = spawn('bash', ['-c', sshCommand], { stdio: 'inherit' });
+        child.on('error', reject);
+        child.on('exit', (code) => {
+          if (code !== 0 && code !== null) {
+            resolve();
+          } else {
+            resolve();
+          }
+        });
+        break;
+    }
+  });
 }
 
 module.exports = { connectSSH };
